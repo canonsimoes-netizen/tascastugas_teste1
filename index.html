@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080e1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Restaurantes">
+<title>Restaurantes</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg:    #080e1c;
+  --s1:    #0d1526;
+  --s2:    #111d33;
+  --s3:    #16243e;
+  --b1:    rgba(255,255,255,0.07);
+  --b2:    rgba(255,255,255,0.14);
+  --tx:    #e8ecf4;
+  --mt:    #7888a8;
+  --ac:    #e8a030;
+  --ac2:   rgba(232,160,48,0.11);
+  --blue:  #4f8ef7;
+  --blue2: rgba(79,142,247,0.12);
+  --waze:  #33ccff;
+  --waze2: rgba(51,204,255,0.10);
+  --red:   #ff5f5f;
+  --red2:  rgba(255,95,95,0.10);
+  --green: #3dd68c;
+  --green2:rgba(61,214,140,0.10);
+}
+
+html { background: var(--bg); }
+
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: 'DM Sans', -apple-system, sans-serif;
+  min-height: 100dvh;
+  padding-top: calc(env(safe-area-inset-top,0px) + 16px);
+  padding-left: calc(env(safe-area-inset-left,0px) + 16px);
+  padding-right: calc(env(safe-area-inset-right,0px) + 16px);
+  padding-bottom: calc(env(safe-area-inset-bottom,0px) + 60px);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+.app { max-width: 700px; margin: 0 auto; }
+
+/* ── HEADER ── */
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.header-left { display: flex; align-items: center; gap: 10px; }
+.header-icon { width: 40px; height: 40px; background: var(--ac2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.header-title { font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 700; color: var(--ac); letter-spacing: 0.05em; }
+.header-sub { font-size: 11px; color: var(--mt); margin-top: 2px; }
+.manage-btn { background: var(--s1); border: 1px solid var(--b1); border-radius: 10px; padding: 8px 13px; color: var(--mt); font-family: 'DM Sans', sans-serif; font-size: 12px; cursor: pointer; transition: all 0.12s; white-space: nowrap; }
+.manage-btn:hover { border-color: var(--ac); color: var(--ac); }
+.manage-btn:active { opacity: 0.7; }
+
+/* ── TABS ── */
+.tabs-wrap {
+  position: sticky;
+  top: calc(env(safe-area-inset-top,0px));
+  background: var(--bg);
+  z-index: 10;
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+}
+.tabs-scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+.tabs-scroll::-webkit-scrollbar { display: none; }
+
+.tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--b1);
+  background: var(--s1);
+  color: var(--mt);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.15s;
+  -webkit-appearance: none;
+}
+.tab:active { opacity: 0.7; }
+.tab.active {
+  background: var(--ac2);
+  border-color: var(--ac);
+  color: var(--ac);
+}
+.tab .tab-emoji { font-size: 15px; }
+.tab .tab-count {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  background: var(--b1);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--mt);
+}
+.tab.active .tab-count { background: var(--ac2); color: var(--ac); }
+
+.tab-add {
+  display: flex; align-items: center; gap: 5px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--b2);
+  background: transparent;
+  color: var(--mt);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.15s;
+  -webkit-appearance: none;
+}
+.tab-add:hover { border-color: var(--ac); color: var(--ac); }
+.tab-add:active { opacity: 0.7; }
+
+/* ── TOOLBAR ── */
+.toolbar { display: flex; gap: 8px; margin-bottom: 14px; }
+.search-wrap { flex: 1; position: relative; }
+.search-ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--mt); pointer-events: none; }
+.search-input { width: 100%; background: var(--s1); border: 1px solid var(--b1); border-radius: 12px; padding: 10px 14px 10px 34px; color: var(--tx); font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; transition: border-color 0.15s; -webkit-appearance: none; }
+.search-input:focus { border-color: var(--blue); }
+.search-input::placeholder { color: var(--mt); }
+.add-btn { display: flex; align-items: center; gap: 5px; background: var(--ac); border: none; border-radius: 12px; padding: 10px 16px; color: #0c0c0c; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: transform 0.1s, opacity 0.1s; flex-shrink: 0; }
+.add-btn:active { transform: scale(0.93); opacity: 0.85; }
+
+/* ── ZONE FILTERS ── */
+.zones-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.zones-row::-webkit-scrollbar { display: none; }
+.zone-chip { padding: 4px 11px; border-radius: 20px; border: 1px solid var(--b1); background: transparent; color: var(--mt); font-size: 11px; cursor: pointer; white-space: nowrap; font-family: 'DM Sans', sans-serif; flex-shrink: 0; transition: all 0.12s; -webkit-appearance: none; }
+.zone-chip.active { background: var(--blue2); border-color: var(--blue); color: var(--blue); }
+.zone-chip:active { opacity: 0.7; }
+
+/* ── STATS ── */
+.stats-row { display: flex; gap: 8px; margin-bottom: 16px; }
+.stat { background: var(--s1); border: 1px solid var(--b1); border-radius: 10px; padding: 9px 13px; }
+.stat-val { font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; color: var(--ac); line-height: 1; }
+.stat-label { font-size: 10px; color: var(--mt); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 3px; }
+
+/* ── LEGEND ── */
+.legend { display: flex; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--mt); }
+.legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── CARDS ── */
+.list { display: flex; flex-direction: column; gap: 8px; }
+
+.rest-card {
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  animation: fadeIn 0.18s ease;
+  transition: border-color 0.15s;
+}
+.rest-card:hover { border-color: var(--b2); }
+@keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+
+.rest-num { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--mt); min-width: 26px; margin-top: 3px; flex-shrink: 0; }
+
+.rest-body { flex: 1; min-width: 0; }
+.rest-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.rest-nome { font-size: 14px; font-weight: 600; color: var(--tx); line-height: 1.3; }
+
+.badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; align-items: center; flex-shrink: 0; }
+.badge-zona { font-size: 11px; color: var(--blue); background: var(--blue2); padding: 2px 8px; border-radius: 5px; white-space: nowrap; }
+.badge-preco { font-size: 11px; font-family: 'Space Mono', monospace; color: var(--green); background: var(--green2); padding: 2px 8px; border-radius: 5px; white-space: nowrap; }
+.badge-custom { font-size: 9px; background: var(--ac2); color: var(--ac); border-radius: 4px; padding: 1px 6px; font-family: 'Space Mono', monospace; }
+
+.rest-obs { font-size: 12px; color: var(--mt); line-height: 1.5; margin-top: 5px; }
+.rest-morada { font-size: 11px; color: var(--mt); opacity: 0.6; margin-top: 3px; }
+
+.rest-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+.actions-row { display: flex; gap: 5px; }
+
+.ico-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--b1); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: all 0.12s; text-decoration: none; flex-shrink: 0; }
+.ico-btn:active { transform: scale(0.9); }
+.ico-btn.maps:hover { background: var(--blue2); border-color: var(--blue); }
+.ico-btn.waze:hover { background: var(--waze2); border-color: var(--waze); }
+.ico-btn.edit:hover { background: var(--ac2); border-color: var(--ac); }
+.ico-btn.del:hover { background: var(--red2); border-color: var(--red); }
+
+/* ── RATING STARS ── */
+.stars { display: flex; gap: 2px; margin-top: 4px; }
+.star { font-size: 12px; cursor: pointer; transition: transform 0.1s; }
+.star:active { transform: scale(1.3); }
+
+/* ── EMPTY ── */
+.empty { text-align: center; padding: 3rem 1rem; color: var(--mt); }
+.empty-icon { font-size: 36px; margin-bottom: 10px; }
+.empty-title { font-size: 15px; color: var(--tx); margin-bottom: 5px; }
+
+/* ── MODAL ── */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: flex; align-items: flex-end; justify-content: center; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--s2); border-radius: 22px 22px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom,0px)); width: 100%; max-width: 700px; transform: translateY(100%); transition: transform 0.26s cubic-bezier(0.32,0.72,0,1); max-height: 92dvh; overflow-y: auto; }
+.overlay.open .modal { transform: translateY(0); }
+.modal-handle { width: 36px; height: 4px; background: var(--b2); border-radius: 2px; margin: 0 auto 18px; }
+.modal-title { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; color: var(--ac); margin-bottom: 18px; letter-spacing: 0.05em; }
+.field-label { font-size: 10px; color: var(--mt); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.field-input { width: 100%; background: var(--s1); border: 1px solid var(--b1); border-radius: 12px; padding: 11px 14px; color: var(--tx); font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; transition: border-color 0.15s; margin-bottom: 14px; -webkit-appearance: none; }
+.field-input:focus { border-color: var(--ac); }
+.field-input::placeholder { color: var(--mt); }
+.field-row { display: flex; gap: 10px; }
+.field-row .field-input { margin-bottom: 0; }
+.field-row > div { flex: 1; }
+.field-row-gap { margin-bottom: 14px; }
+.modal-btns { display: flex; gap: 10px; margin-top: 6px; }
+.modal-btn { flex: 1; padding: 13px; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all 0.12s; }
+.modal-btn.cancel { background: var(--s1); color: var(--mt); }
+.modal-btn.cancel:active { opacity: 0.7; }
+.modal-btn.save { background: var(--ac); color: #0c0c0c; }
+.modal-btn.save:active { transform: scale(0.96); }
+
+/* ── MODAL CATEGORIAS ── */
+.cat-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.cat-row { display: flex; align-items: center; gap: 10px; background: var(--s1); border: 1px solid var(--b1); border-radius: 12px; padding: 12px 14px; }
+.cat-row-emoji { font-size: 20px; flex-shrink: 0; }
+.cat-row-name { flex: 1; font-size: 14px; font-weight: 500; }
+.cat-row-count { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--mt); }
+.cat-row-del { width: 28px; height: 28px; background: transparent; border: 1px solid var(--b1); border-radius: 7px; color: var(--mt); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; transition: all 0.12s; }
+.cat-row-del:hover { background: var(--red2); border-color: var(--red); color: var(--red); }
+.new-cat-row { display: flex; gap: 8px; }
+.new-cat-emoji { width: 52px; background: var(--s1); border: 1px solid var(--b1); border-radius: 12px; padding: 11px; color: var(--tx); font-size: 20px; text-align: center; outline: none; -webkit-appearance: none; }
+.new-cat-emoji:focus { border-color: var(--ac); }
+.new-cat-input { flex: 1; background: var(--s1); border: 1px solid var(--b1); border-radius: 12px; padding: 11px 14px; color: var(--tx); font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; -webkit-appearance: none; }
+.new-cat-input:focus { border-color: var(--ac); }
+.new-cat-btn { background: var(--ac); border: none; border-radius: 12px; padding: 11px 16px; color: #0c0c0c; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.new-cat-btn:active { opacity: 0.8; }
+
+/* ── PRICE PICKER ── */
+.price-row { display: flex; gap: 6px; margin-bottom: 14px; }
+.price-opt { flex: 1; background: var(--s1); border: 1px solid var(--b1); border-radius: 10px; padding: 8px 4px; color: var(--mt); font-family: 'Space Mono', monospace; font-size: 12px; text-align: center; cursor: pointer; transition: all 0.12s; -webkit-appearance: none; }
+.price-opt.sel { background: var(--green2); border-color: var(--green); color: var(--green); }
+.price-opt:active { opacity: 0.7; }
+
+/* ── STAR PICKER ── */
+.star-pick { display: flex; gap: 4px; margin-bottom: 14px; }
+.star-pick-btn { font-size: 22px; cursor: pointer; background: none; border: none; transition: transform 0.1s; padding: 0; }
+.star-pick-btn:active { transform: scale(1.25); }
+
+select.field-input { cursor: pointer; }
+select.field-input option { background: #111d33; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-left">
+      <div class="header-icon">🍽️</div>
+      <div>
+        <div class="header-title">RESTAURANTES</div>
+        <div class="header-sub">Os teus favoritos, por tipo de cozinha</div>
+      </div>
+    </div>
+    <button class="manage-btn" onclick="openManage()">⚙ Categorias</button>
+  </div>
+
+  <div class="tabs-wrap">
+    <div class="tabs-scroll" id="tabs-scroll"></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-ic">🔍</span>
+      <input class="search-input" id="search" placeholder="Pesquisar nome, zona ou nota…" oninput="render()" autocomplete="off">
+    </div>
+    <button class="add-btn" onclick="openAdd()">+ Adicionar</button>
+  </div>
+
+  <div class="zones-row" id="zones-row"></div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val" id="stat-total">0</div><div class="stat-label">Restaurantes</div></div>
+    <div class="stat"><div class="stat-val" id="stat-cat">—</div><div class="stat-label">Categoria</div></div>
+    <div class="stat"><div class="stat-val" id="stat-all">0</div><div class="stat-label">Total geral</div></div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Google Maps</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--waze)"></div>Waze</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Preço</div>
+  </div>
+
+  <div class="list" id="list"></div>
+
+</div>
+
+<!-- MODAL RESTAURANTE -->
+<div class="overlay" id="ov-rest" onclick="ovClick(event,'ov-rest')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="rest-modal-title">NOVO RESTAURANTE</div>
+
+    <div class="field-label">Nome</div>
+    <input class="field-input" id="f-nome" placeholder="Ex: Cantinetta Antinori" maxlength="80">
+
+    <div class="field-row field-row-gap">
+      <div>
+        <div class="field-label">Zona / Bairro</div>
+        <input class="field-input" id="f-zona" placeholder="Ex: Chiado" maxlength="60">
+      </div>
+      <div>
+        <div class="field-label">Categoria</div>
+        <select class="field-input" id="f-cat"></select>
+      </div>
+    </div>
+
+    <div class="field-label">Morada (para Maps e Waze)</div>
+    <input class="field-input" id="f-morada" placeholder="Ex: Rua das Flores 10, Lisboa" maxlength="140">
+
+    <div class="field-label">Notas</div>
+    <input class="field-input" id="f-obs" placeholder="Ex: Pasta fresca incrível. Reservar." maxlength="240">
+
+    <div class="field-label">Preço</div>
+    <div class="price-row" id="price-row">
+      <button class="price-opt" onclick="selPrice('€')" data-p="€">€</button>
+      <button class="price-opt" onclick="selPrice('€€')" data-p="€€">€€</button>
+      <button class="price-opt" onclick="selPrice('€€€')" data-p="€€€">€€€</button>
+      <button class="price-opt" onclick="selPrice('€€€€')" data-p="€€€€">€€€€</button>
+    </div>
+
+    <div class="field-label">Avaliação</div>
+    <div class="star-pick" id="star-pick">
+      <button class="star-pick-btn" onclick="selRating(1)">⭐</button>
+      <button class="star-pick-btn" onclick="selRating(2)">⭐</button>
+      <button class="star-pick-btn" onclick="selRating(3)">⭐</button>
+      <button class="star-pick-btn" onclick="selRating(4)">⭐</button>
+      <button class="star-pick-btn" onclick="selRating(5)">⭐</button>
+    </div>
+
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModal('ov-rest')">Cancelar</button>
+      <button class="modal-btn save" onclick="saveRest()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CATEGORIAS -->
+<div class="overlay" id="ov-manage" onclick="ovClick(event,'ov-manage')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">GERIR CATEGORIAS</div>
+    <div class="cat-list" id="cat-list"></div>
+    <div class="field-label">Nova categoria</div>
+    <div class="new-cat-row">
+      <input class="new-cat-emoji" id="nc-emoji" placeholder="🍕" maxlength="2">
+      <input class="new-cat-input" id="nc-nome" placeholder="Nome da categoria" maxlength="40">
+      <button class="new-cat-btn" onclick="addCat()">+ Criar</button>
+    </div>
+    <div class="modal-btns" style="margin-top:16px">
+      <button class="modal-btn cancel" onclick="closeModal('ov-manage')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ────────────────────── DADOS INICIAIS ────────────────────── */
+const DEFAULT_CATS = [
+  { id:'tascas',   nome:'Tascas',   emoji:'🍷' },
+  { id:'italiano', nome:'Italiano', emoji:'🍝' },
+  { id:'sushi',    nome:'Sushi',    emoji:'🍣' },
+];
+
+const DEFAULT_RESTS = [
+  // TASCAS
+  { nome:'Papo Cheio',         zona:'Bairro Alto',    cat:'tascas',   morada:'Rua da Barroca, Bairro Alto, Lisboa',    obs:'Bife à portuguesa. Dose pequena.',            preco:'€',    rating:4 },
+  { nome:'Cantinho do Alfredo',zona:'Campolide',      cat:'tascas',   morada:'Campolide, Lisboa',                      obs:'Muito barato. Sem MB. Pedir secretos.',        preco:'€',    rating:5 },
+  { nome:'Tachadas',           zona:'Lapa',           cat:'tascas',   morada:'Rua de São João da Mata, Lapa, Lisboa',  obs:'Costeleta de novilho superlativa.',            preco:'€€',   rating:5 },
+  { nome:'50 Maravilhas',      zona:'Alcântara',      cat:'tascas',   morada:'Rua das Maravilhas, Alcântara, Lisboa',  obs:'Muito bom. Ideal para dividir.',               preco:'€€',   rating:4 },
+  { nome:'Santo Amaro',        zona:'Alcântara',      cat:'tascas',   morada:'Rua de Santo Amaro, Alcântara, Lisboa',  obs:'Excelente relação qualidade/preço. Bitoque enorme.', preco:'€', rating:5 },
+  // ITALIANO
+  { nome:'Cantinetta Antinori',zona:'Chiado',         cat:'italiano', morada:'Largo de Camões 4, Lisboa',              obs:'Ambiente sofisticado. Pasta fresca incrível. Reservar.', preco:'€€€', rating:5 },
+  { nome:'Boca Alta',          zona:'Bairro Alto',    cat:'italiano', morada:'Rua do Diário de Notícias, Bairro Alto, Lisboa', obs:'Risotto e tiramisù de referência.',   preco:'€€',  rating:4 },
+  { nome:'Tasca Bellini',      zona:'Santos',         cat:'italiano', morada:'Santos, Lisboa',                         obs:'Descontraído. Pizza napolitana boa.',           preco:'€€',  rating:3 },
+  { nome:'Il Mercato',         zona:'Príncipe Real',  cat:'italiano', morada:'Príncipe Real, Lisboa',                  obs:'Burrata e pesto excelentes.',                  preco:'€€',  rating:4 },
+  // SUSHI
+  { nome:'Zuma Lisboa',        zona:'Av. Liberdade',  cat:'sushi',    morada:'Av. da Liberdade 149, Lisboa',           obs:'Experiência de luxo. Robata impressionante.',  preco:'€€€€', rating:5 },
+  { nome:'Go Natural Sushi',   zona:'Chiado',         cat:'sushi',    morada:'Chiado, Lisboa',                         obs:'Relação qualidade/preço boa para o dia-a-dia.', preco:'€€',  rating:3 },
+  { nome:'Matsuri',            zona:'Avenidas Novas', cat:'sushi',    morada:'Praça de Londres 1, Lisboa',             obs:'Clássico de Lisboa. Omakase disponível.',       preco:'€€€', rating:4 },
+  { nome:'Sushiaria',          zona:'Amoreiras',      cat:'sushi',    morada:'Amoreiras, Lisboa',                      obs:'Bom e acessível. Funciona bem para grupos.',    preco:'€€',  rating:3 },
+];
+
+/* ────────────────────── STATE ────────────────────── */
+let cats  = JSON.parse(localStorage.getItem('r_cats')  || 'null') || DEFAULT_CATS.map(c=>({...c}));
+let rests = JSON.parse(localStorage.getItem('r_rests') || 'null') || DEFAULT_RESTS.map(r=>({...r, id: uid()}));
+
+let activeTab  = cats[0]?.id || '';
+let zoneFilter = 'Todas';
+let editId     = null;
+let selPriceV  = '';
+let selRatingV = 0;
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function saveCats()  { localStorage.setItem('r_cats',  JSON.stringify(cats));  }
+function saveRests() { localStorage.setItem('r_rests', JSON.stringify(rests)); }
+
+/* ────────────────────── TABS ────────────────────── */
+function renderTabs() {
+  const el = document.getElementById('tabs-scroll');
+  el.innerHTML = cats.map(c => {
+    const cnt = rests.filter(r => r.cat === c.id).length;
+    return `<button class="tab${c.id===activeTab?' active':''}" onclick="setTab('${c.id}')">
+      <span class="tab-emoji">${c.emoji}</span>
+      ${c.nome}
+      <span class="tab-count">${cnt}</span>
+    </button>`;
+  }).join('') + `<button class="tab-add" onclick="openManage()">＋ categoria</button>`;
+}
+
+function setTab(id) { activeTab = id; zoneFilter = 'Todas'; render(); }
+
+/* ────────────────────── ZONES ────────────────────── */
+function renderZones(list) {
+  const zones = ['Todas', ...new Set(list.map(r => r.zona).filter(Boolean))].sort((a,b)=> a==='Todas'?-1:a.localeCompare(b));
+  document.getElementById('zones-row').innerHTML = zones.map(z =>
+    `<button class="zone-chip${z===zoneFilter?' active':''}" onclick="setZone('${eh(z)}')">${eh(z)}</button>`
+  ).join('');
+}
+
+function setZone(z) { zoneFilter = z; render(); }
+
+/* ────────────────────── RENDER ────────────────────── */
+function render() {
+  renderTabs();
+
+  const cat = cats.find(c => c.id === activeTab);
+  const q   = document.getElementById('search').value.trim().toLowerCase();
+
+  let list = rests.filter(r => r.cat === activeTab);
+  if (zoneFilter !== 'Todas') list = list.filter(r => r.zona === zoneFilter);
+  if (q) list = list.filter(r =>
+    (r.nome||'').toLowerCase().includes(q) ||
+    (r.zona||'').toLowerCase().includes(q) ||
+    (r.obs||'').toLowerCase().includes(q)
+  );
+
+  renderZones(rests.filter(r => r.cat === activeTab));
+
+  document.getElementById('stat-total').textContent = list.length;
+  document.getElementById('stat-cat').textContent   = cat ? cat.emoji + ' ' + cat.nome : '—';
+  document.getElementById('stat-all').textContent   = rests.length;
+
+  const el = document.getElementById('list');
+
+  if (!cat) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🍽️</div><div class="empty-title">Sem categorias</div><div>Cria uma categoria para começar</div></div>`;
+    return;
+  }
+
+  if (list.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">${cat.emoji}</div><div class="empty-title">Nenhum restaurante aqui ainda</div><div>Carrega em <strong>+ Adicionar</strong> para começar</div></div>`;
+    return;
+  }
+
+  el.innerHTML = list.map((r, i) => {
+    const addr    = encodeURIComponent(r.morada || r.nome + ' Lisboa');
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${addr}`;
+    const wazeUrl = `https://waze.com/ul?q=${addr}&navigate=yes`;
+    const stars   = r.rating ? '⭐'.repeat(r.rating) : '';
+    const catObj  = cats.find(c => c.id === r.cat);
+
+    return `<div class="rest-card">
+      <div class="rest-num">#${String(i+1).padStart(2,'0')}</div>
+      <div class="rest-body">
+        <div class="rest-top">
+          <div class="rest-nome">${eh(r.nome)}</div>
+          <div class="badges">
+            ${r.zona ? `<span class="badge-zona">${eh(r.zona)}</span>` : ''}
+            ${r.preco ? `<span class="badge-preco">${r.preco}</span>` : ''}
+          </div>
+        </div>
+        ${stars ? `<div class="stars" style="margin-top:4px;font-size:12px">${stars}</div>` : ''}
+        ${r.obs ? `<div class="rest-obs">${eh(r.obs)}</div>` : ''}
+        ${r.morada ? `<div class="rest-morada">📍 ${eh(r.morada)}</div>` : ''}
+      </div>
+      <div class="rest-actions">
+        <div class="actions-row">
+          <a class="ico-btn maps" href="${mapsUrl}" target="_blank" rel="noopener" title="Google Maps">🗺</a>
+          <a class="ico-btn waze" href="${wazeUrl}" target="_blank" rel="noopener" title="Waze">🔵</a>
+        </div>
+        <div class="actions-row">
+          <button class="ico-btn edit" onclick="openEdit('${r.id}')" title="Editar">✏️</button>
+          <button class="ico-btn del" onclick="deleteRest('${r.id}')" title="Apagar">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ────────────────────── CRUD RESTAURANTES ────────────────────── */
+function openAdd() {
+  editId = null;
+  selPriceV  = '';
+  selRatingV = 0;
+  document.getElementById('rest-modal-title').textContent = 'NOVO RESTAURANTE';
+  document.getElementById('f-nome').value   = '';
+  document.getElementById('f-zona').value   = '';
+  document.getElementById('f-morada').value = '';
+  document.getElementById('f-obs').value    = '';
+  fillCatSelect(activeTab);
+  updatePriceUI();
+  updateStarUI();
+  document.getElementById('ov-rest').classList.add('open');
+  setTimeout(() => document.getElementById('f-nome').focus(), 280);
+}
+
+function openEdit(id) {
+  const r = rests.find(x => x.id === id);
+  if (!r) return;
+  editId     = id;
+  selPriceV  = r.preco  || '';
+  selRatingV = r.rating || 0;
+  document.getElementById('rest-modal-title').textContent = 'EDITAR RESTAURANTE';
+  document.getElementById('f-nome').value   = r.nome   || '';
+  document.getElementById('f-zona').value   = r.zona   || '';
+  document.getElementById('f-morada').value = r.morada || '';
+  document.getElementById('f-obs').value    = r.obs    || '';
+  fillCatSelect(r.cat);
+  updatePriceUI();
+  updateStarUI();
+  document.getElementById('ov-rest').classList.add('open');
+}
+
+function fillCatSelect(selCat) {
+  const el = document.getElementById('f-cat');
+  el.innerHTML = cats.map(c => `<option value="${c.id}"${c.id===selCat?' selected':''}>${c.emoji} ${c.nome}</option>`).join('');
+}
+
+function saveRest() {
+  const nome   = document.getElementById('f-nome').value.trim();
+  const zona   = document.getElementById('f-zona').value.trim();
+  const cat    = document.getElementById('f-cat').value;
+  const morada = document.getElementById('f-morada').value.trim();
+  const obs    = document.getElementById('f-obs').value.trim();
+  if (!nome) { document.getElementById('f-nome').focus(); return; }
+
+  if (editId) {
+    const i = rests.findIndex(r => r.id === editId);
+    if (i > -1) rests[i] = { ...rests[i], nome, zona, cat, morada, obs, preco: selPriceV, rating: selRatingV };
+    if (rests[i].cat !== activeTab) activeTab = rests[i].cat;
+  } else {
+    rests.push({ id: uid(), nome, zona, cat, morada, obs, preco: selPriceV, rating: selRatingV });
+    activeTab = cat;
+  }
+  saveRests();
+  closeModal('ov-rest');
+  render();
+}
+
+function deleteRest(id) {
+  const r = rests.find(x => x.id === id);
+  if (!r || !confirm(`Remover "${r.nome}"?`)) return;
+  rests = rests.filter(x => x.id !== id);
+  saveRests();
+  render();
+}
+
+/* ── PREÇO ── */
+function selPrice(p) { selPriceV = selPriceV === p ? '' : p; updatePriceUI(); }
+function updatePriceUI() {
+  document.querySelectorAll('.price-opt').forEach(b => {
+    b.classList.toggle('sel', b.dataset.p === selPriceV);
+  });
+}
+
+/* ── RATING ── */
+function selRating(n) { selRatingV = selRatingV === n ? 0 : n; updateStarUI(); }
+function updateStarUI() {
+  document.querySelectorAll('.star-pick-btn').forEach((b, i) => {
+    b.textContent = i < selRatingV ? '⭐' : '☆';
+  });
+}
+
+/* ────────────────────── CRUD CATEGORIAS ────────────────────── */
+function openManage() {
+  renderCatList();
+  document.getElementById('nc-emoji').value = '';
+  document.getElementById('nc-nome').value  = '';
+  document.getElementById('ov-manage').classList.add('open');
+}
+
+function renderCatList() {
+  document.getElementById('cat-list').innerHTML = cats.map(c => {
+    const cnt = rests.filter(r => r.cat === c.id).length;
+    return `<div class="cat-row">
+      <span class="cat-row-emoji">${c.emoji}</span>
+      <span class="cat-row-name">${eh(c.nome)}</span>
+      <span class="cat-row-count">${cnt} rest.</span>
+      <button class="cat-row-del" onclick="deleteCat('${c.id}')" title="Apagar categoria">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function addCat() {
+  const emoji = document.getElementById('nc-emoji').value.trim() || '🍽️';
+  const nome  = document.getElementById('nc-nome').value.trim();
+  if (!nome) { document.getElementById('nc-nome').focus(); return; }
+  const id = nome.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'') + '_' + Date.now();
+  cats.push({ id, nome, emoji });
+  saveCats();
+  document.getElementById('nc-emoji').value = '';
+  document.getElementById('nc-nome').value  = '';
+  renderCatList();
+  render();
+}
+
+function deleteCat(id) {
+  const c   = cats.find(x => x.id === id);
+  const cnt = rests.filter(r => r.cat === id).length;
+  const msg = cnt > 0
+    ? `Apagar "${c?.nome}"? Os ${cnt} restaurantes desta categoria serão também apagados.`
+    : `Apagar categoria "${c?.nome}"?`;
+  if (!confirm(msg)) return;
+  rests = rests.filter(r => r.cat !== id);
+  cats  = cats.filter(x => x.id !== id);
+  if (activeTab === id) activeTab = cats[0]?.id || '';
+  saveCats(); saveRests();
+  renderCatList();
+  render();
+}
+
+/* ────────────────────── UTILS ────────────────────── */
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function ovClick(e, id) { if (e.target.id === id) closeModal(id); }
+function eh(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ────────────────────── INIT ────────────────────── */
+render();
+</script>
+</body>
+</html>
